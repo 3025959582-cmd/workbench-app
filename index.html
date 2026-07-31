@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="工作台">
+<meta name="theme-color" content="#1c1c1e">
+
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='22' width='100' height='100' fill='%231c1c1e'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-family='Arial,sans-serif'>S</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='22' width='100' height='100' fill='%231c1c1e'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-family='Arial,sans-serif'>S</text></svg>">
+
+
+<title>个人工作台</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+    --bg:#f5f5f7;
+    --card:#ffffff;
+    --ink:#1c1c1e;
+    --ink-soft:#636366;
+    --ink-dim:#8e8e93;
+    --border:#e5e5ea;
+    --border-light:#f2f2f7;
+    --gold:#d4a857;
+    --gold-soft:#f5efe3;
+    --jade:#34c759;
+    --jade-soft:#e8f5e9;
+    --fire:#ff3b30;
+    --fire-soft:#ffeeed;
+    --water:#007aff;
+    --water-soft:#e5f2ff;
+    --purple:#af52de;
+    --purple-soft:#f5e8ff;
+    --orange:#ff9500;
+    --orange-soft:#fff3e0;
+    --nav-h:56px;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans SC',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+  .app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;background:var(--bg);overflow:hidden}
+
+  /* ===== 页面容器 ===== */
+  .page{position:absolute;inset:0 0 calc(var(--nav-h) + var(--safe-b));overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;opacity:0;pointer-events:none;transition:opacity .2s;scrollbar-width:none}
+  .page::-webkit-scrollbar{display:none}
+  .page.active{opacity:1;pointer-events:auto;z-index:1}
+
+  /* ===== 通用卡片 ===== */
+  .card{background:var(--card);border-radius:16px;padding:16px;margin:0 16px 12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card-title{font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card-sub{font-size:11px;color:var(--ink-dim);margin-left:auto;font-weight:400}
+
+  /* ===== 首页 ===== */
+  .home-header{padding:20px 16px 8px}
+  .home-header h1{font-size:24px;font-weight:700;margin:0 0 2px}
+  .home-header p{font-size:12px;color:var(--ink-soft);margin:0}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 12px}
+  .stat-card{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .stat-card .label{font-size:11px;color:var(--ink-soft);margin-bottom:6px}
+  .stat-card .num{font-size:26px;font-weight:700;line-height:1}
+  .stat-card .hint{font-size:10px;color:var(--ink-dim);margin-top:4px}
+
+  .progress-track{height:6px;background:var(--border-light);border-radius:3px;overflow:hidden;margin-top:8px}
+  .progress-track>div{height:100%;border-radius:3px;transition:width .6s ease}
+
+  .section-header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 4px}
+  .section-header h2{font-size:15px;font-weight:700;margin:0}
+  .section-header a{font-size:12px;color:var(--water);text-decoration:none}
+
+  /* 快捷入口 */
+  .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 12px}
+  .quick-item{background:var(--card);border-radius:14px;padding:12px 4px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .quick-item .icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:20px}
+  .quick-item .name{font-size:11px;color:var(--ink);font-weight:500}
+
+  /* 时间轴 */
+  .timeline{padding:0 16px}
+  .tl-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-light);align-items:flex-start;cursor:pointer;user-select:none}
+  .tl-item:last-child{border-bottom:none}
+  .tl-item:active{background:var(--border-light)}
+  .tl-check{flex-shrink:0;width:20px;height:20px;border:2px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .2s}
+  .tl-check.checked{background:var(--jade);border-color:var(--jade)}
+  .tl-check.checked::after{content:'✓';color:#fff;font-size:12px;font-weight:700}
+  .tl-time{flex-shrink:0;width:62px;font-size:12px;color:var(--ink-soft);font-weight:500;padding-top:2px}
+  .tl-body{flex:1}
+  .tl-body .title{font-size:13px;font-weight:500;margin-bottom:2px}
+  .tl-body .desc{font-size:11px;color:var(--ink-dim);line-height:1.4}
+  .tl-item.done .tl-body .title{color:var(--ink-dim);text-decoration:line-through}
+  .tl-tag{flex-shrink:0;align-self:flex-start;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;margin-top:2px}
+
+  /* ===== 待办页 ===== */
+  .todo-tabs{display:flex;gap:4px;padding:0 16px 12px}
+  .todo-tab{flex:1;text-align:center;padding:8px 0;border-radius:10px;font-size:13px;font-weight:500;color:var(--ink-soft);background:var(--card);border:1px solid var(--border);transition:all .2s}
+  .todo-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .check-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border-light);cursor:pointer;user-select:none}
+  .check-row:last-child{border-bottom:none}
+  .check-row:active{background:var(--border-light)}
+  .check-box{width:22px;height:22px;border:2px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+  .check-box.checked{background:var(--jade);border-color:var(--jade)}
+  .check-box.checked::after{content:'✓';color:#fff;font-size:14px;font-weight:700}
+  .check-text{flex:1;font-size:14px}
+  .check-row.done .check-text{color:var(--ink-dim);text-decoration:line-through}
+  .check-del{flex-shrink:0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-size:16px;opacity:0;transition:opacity .2s}
+  .check-row:hover .check-del{opacity:.6}
+  .check-del:active{opacity:1;color:var(--fire)}
+
+  /* 待办输入框 */
+  .todo-add{display:flex;gap:8px;padding:0 16px 12px}
+  .todo-input{flex:1;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;outline:none;background:var(--card);font-family:inherit}
+  .todo-input:focus{border-color:var(--water)}
+  .todo-add-btn{flex-shrink:0;width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;border:none;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .todo-add-btn:active{opacity:.8}
+  .todo-empty{text-align:center;color:var(--ink-dim);font-size:13px;padding:30px 16px}
+
+  /* 添加按钮 */
+  .fab{position:fixed;right:20px;bottom:calc(var(--nav-h) + var(--safe-b) + 20px);width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;border:none;font-size:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:10;cursor:pointer}
+  .fab:active{transform:scale(.92)}
+
+  /* ===== 规划页 ===== */
+  .phase-card{background:var(--card);border-radius:16px;padding:16px;margin:0 16px 12px;position:relative;overflow:hidden}
+  .phase-tag{position:absolute;top:0;right:0;padding:4px 12px;font-size:10px;font-weight:600;border-bottom-left-radius:10px}
+  .phase-title{font-size:15px;font-weight:700;margin-bottom:4px}
+  .phase-sub{font-size:11px;color:var(--ink-soft);margin-bottom:10px}
+  .phase-body{font-size:12px;color:var(--ink-soft);line-height:1.7}
+  .phase-body b{color:var(--ink)}
+
+  /* ===== 复盘页 ===== */
+  .review-input{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:14px;font-family:inherit;resize:none;outline:none;background:var(--card)}
+  .review-input:focus{border-color:var(--water)}
+  .review-label{font-size:12px;font-weight:600;color:var(--ink-soft);margin:12px 16px 6px;display:block}
+  .review-save{width:calc(100% - 32px);margin:16px 16px 0;padding:14px;border-radius:12px;background:var(--ink);color:#fff;border:none;font-size:15px;font-weight:600;cursor:pointer}
+  .review-save:active{opacity:.85}
+
+  .review-list{padding:0 16px}
+  .review-item{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
+  .review-item .date{font-size:11px;color:var(--ink-dim);margin-bottom:6px}
+  .review-item .content{font-size:13px;color:var(--ink);line-height:1.6}
+  .review-item .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;margin-top:6px}
+
+  /* ===== 更多页 ===== */
+  .menu-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--border-light);cursor:pointer}
+  .menu-item:last-child{border-bottom:none;border-radius:0 0 16px 16px}
+  .menu-item:first-child{border-radius:16px 16px 0 0}
+  .menu-item .icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .menu-item .body{flex:1}
+  .menu-item .title{font-size:14px;font-weight:500}
+  .menu-item .desc{font-size:11px;color:var(--ink-dim);margin-top:1px}
+  .menu-item .arrow{color:var(--ink-dim);font-size:14px}
+
+  /* ===== 底部导航 ===== */
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:20}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative}
+  .nav-item .icon{font-size:22px;line-height:1;transition:all .2s}
+  .nav-item .label{font-size:10px;font-weight:500;color:var(--ink-dim);transition:all .2s}
+  .nav-item.active .icon{transform:translateY(-1px)}
+  .nav-item.active .label{color:var(--ink);font-weight:700}
+  .nav-item .badge{position:absolute;top:4px;right:calc(50% - 14px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--fire);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  /* 月份网格 */
+  .month-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px 12px}
+  .month-cell{padding:8px 0;border-radius:10px;text-align:center;font-size:12px;font-weight:500;background:var(--border-light);color:var(--ink-soft)}
+  .month-cell.hot{background:var(--fire-soft);color:var(--fire)}
+  .month-cell.cool{background:var(--water-soft);color:var(--water)}
+  .month-cell.now{background:var(--ink);color:#fff}
+
+  /* 弹窗 */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+  .modal.show{opacity:1;pointer-events:auto}
+  .modal-body{width:100%;max-width:430px;background:var(--card);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + var(--safe-b));transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,.35,1)}
+  .modal.show .modal-body{transform:translateY(0)}
+  .modal-title{font-size:17px;font-weight:700;margin-bottom:16px}
+  .modal-input{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:14px;outline:none;margin-bottom:12px}
+  .modal-input:focus{border-color:var(--water)}
+  .modal-btns{display:flex;gap:10px}
+  .modal-btn{flex:1;padding:12px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer}
+  .modal-btn.cancel{background:var(--border-light);color:var(--ink)}
+  .modal-btn.confirm{background:var(--ink);color:#fff}
+
+  /* 详情展开 */
+  .detail-row{padding:12px 0;border-bottom:1px solid var(--border-light);cursor:pointer}
+  .detail-row:last-child{border-bottom:none}
+  .detail-head{display:flex;align-items:center;justify-content:space-between}
+  .detail-head .title{font-size:13px;font-weight:600}
+  .detail-head .arrow{font-size:12px;color:var(--ink-dim);transition:transform .2s}
+  .detail-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .detail-body.open{max-height:300px}
+  .detail-body .text{font-size:12px;color:var(--ink-soft);line-height:1.7;padding-top:8px}
+  .detail-row.open .detail-head .arrow{transform:rotate(180deg)}
+
+  /* 隐藏 */
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════════════════════════════════════
+     页面 1：首页
+     ═══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="home-header">
+    <h1>工作台</h1>
+    <p id="home-date">--</p>
+  </div>
+
+  <!-- 统计卡片 -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="label">今日完成度</div>
+      <div class="num" id="home-pct" style="color:var(--jade)">0%</div>
+      <div class="progress-track"><div id="home-bar" style="background:var(--jade);width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">当前阶段</div>
+      <div class="num" style="color:var(--gold);font-size:20px">阶段 1</div>
+      <div class="hint">火土防守期 · 筑基</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">本周打卡</div>
+      <div class="num" id="home-week" style="color:var(--water)">0</div>
+      <div class="hint">/ 7 天</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">本月读书</div>
+      <div class="num" style="color:var(--purple)">3</div>
+      <div class="hint">大模型应用落地实战</div>
+    </div>
+  </div>
+
+  <!-- 快捷入口 -->
+  <div class="section-header"><h2>快捷入口</h2></div>
+  <div class="quick-grid">
+    <div class="quick-item" onclick="goPage('todo')">
+      <div class="icon" style="background:var(--jade-soft)">✅</div>
+      <div class="name">今日打卡</div>
+    </div>
+    <div class="quick-item" onclick="goPage('plan')">
+      <div class="icon" style="background:var(--gold-soft)">📋</div>
+      <div class="name">阶段规划</div>
+    </div>
+    <div class="quick-item" onclick="goPage('review')">
+      <div class="icon" style="background:var(--water-soft)">📝</div>
+      <div class="name">每日复盘</div>
+    </div>
+    <div class="quick-item" onclick="goPage('more')">
+      <div class="icon" style="background:var(--purple-soft)">⚙️</div>
+      <div class="name">更多</div>
+    </div>
+  </div>
+
+  <!-- 今日时间轴 -->
+  <div class="section-header"><h2>今日时间轴</h2><span class="card-sub" id="tl-progress">0/8</span></div>
+  <div class="card" style="padding:0 16px" id="timeline-list">
+    <div class="tl-item" data-tl="0"><div class="tl-check"></div><div class="tl-time">09:00</div><div class="tl-body"><div class="title">身体舒展瑜伽</div><div class="desc">15-30 分钟 · 舒缓火燥</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
+    <div class="tl-item" data-tl="1"><div class="tl-check"></div><div class="tl-time">09:15</div><div class="tl-body"><div class="title">静坐呼吸锚定</div><div class="desc">20 分钟 · 稳定心神</div></div><span class="tl-tag" style="background:var(--gold-soft);color:var(--gold)">修行</span></div>
+    <div class="tl-item" data-tl="2"><div class="tl-check"></div><div class="tl-time">10:30</div><div class="tl-body"><div class="title">每日工作</div><div class="desc">核心工作时段</div></div><span class="tl-tag" style="background:var(--water-soft);color:var(--water)">工作</span></div>
+    <div class="tl-item" data-tl="3"><div class="tl-check"></div><div class="tl-time">14:00</div><div class="tl-body"><div class="title">每日行茶</div><div class="desc">中场放松 · 缓解压力</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
+    <div class="tl-item" data-tl="4"><div class="tl-check"></div><div class="tl-time">14:30</div><div class="tl-body"><div class="title">每日工作</div><div class="desc">下午工作时段</div></div><span class="tl-tag" style="background:var(--water-soft);color:var(--water)">工作</span></div>
+    <div class="tl-item" data-tl="5"><div class="tl-check"></div><div class="tl-time">17:00</div><div class="tl-body"><div class="title">体系深度阅读</div><div class="desc">1 小时 + 笔记</div></div><span class="tl-tag" style="background:var(--orange-soft);color:var(--orange)">学习</span></div>
+    <div class="tl-item" data-tl="6"><div class="tl-check"></div><div class="tl-time">21:00</div><div class="tl-body"><div class="title">复盘 + 呼吸练习</div><div class="desc">复盘 10min + 呼吸 10min</div></div><span class="tl-tag" style="background:var(--gold-soft);color:var(--gold)">修行</span></div>
+    <div class="tl-item" data-tl="7"><div class="tl-check"></div><div class="tl-time">22:00</div><div class="tl-body"><div class="title">全面断工作</div><div class="desc">不看资讯 · 不处理消息</div></div><span class="tl-tag" style="background:var(--fire-soft);color:var(--fire)">断联</span></div>
+  </div>
+
+  <!-- 终身铁律 -->
+  <div class="card" style="background:linear-gradient(135deg,#fff9f0,#fff);border:1px solid var(--gold-soft)">
+    <div class="card-title" style="margin-bottom:8px">⚡ 终身铁律</div>
+    <p style="font-size:13px;color:var(--ink);line-height:1.7;margin:0">情绪上头启动 <b style="color:var(--fire)">24 小时延迟表达</b>。不当场争执、不临时口头承接新增需求、不冲动做大额投资/合作决策。</p>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     页面 2：待办
+     ═══════════════════════════════════════ -->
+<div class="page" id="page-todo">
+  <div class="home-header"><h1>待办事项</h1><p>自行添加每日代办，点击勾选完成</p></div>
+
+  <div class="todo-tabs">
+    <div class="todo-tab active" onclick="switchTodoTab(this,'daily')">每日代办</div>
+    <div class="todo-tab" onclick="switchTodoTab(this,'weekly')">每周任务</div>
+    <div class="todo-tab" onclick="switchTodoTab(this,'monthly')">每月任务</div>
+  </div>
+
+  <!-- 每日代办 - 自定义 -->
+  <div id="todo-daily">
+    <div class="todo-add">
+      <input class="todo-input" id="todo-input" placeholder="输入待办事项..." onkeydown="if(event.key==='Enter')addTodo()">
+      <button class="todo-add-btn" onclick="addTodo()">+</button>
+    </div>
+    <div class="card" style="padding:0" id="todo-list">
+      <div class="todo-empty" id="todo-empty">暂无待办，点上方 + 添加</div>
+    </div>
+  </div>
+
+  <!-- 每周任务 - 自定义 -->
+  <div id="todo-weekly" class="hidden">
+    <div class="todo-add">
+      <input class="todo-input" id="weekly-input" placeholder="输入每周任务..." onkeydown="if(event.key==='Enter')addWeekly()">
+      <button class="todo-add-btn" onclick="addWeekly()">+</button>
+    </div>
+    <div class="card" style="padding:0" id="weekly-list">
+      <div class="todo-empty">暂无任务，点上方 + 添加</div>
+    </div>
+  </div>
+
+  <!-- 每月任务 - 自定义 -->
+  <div id="todo-monthly" class="hidden">
+    <div class="todo-add">
+      <input class="todo-input" id="monthly-input" placeholder="输入每月任务..." onkeydown="if(event.key==='Enter')addMonthly()">
+      <button class="todo-add-btn" onclick="addMonthly()">+</button>
+    </div>
+    <div class="card" style="padding:0" id="monthly-list">
+      <div class="todo-empty">暂无任务，点上方 + 添加</div>
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     页面 3：规划
+     ═══════════════════════════════════════ -->
+<div class="page" id="page-plan">
+  <div class="home-header"><h1>阶段规划</h1><p>三阶段时间分层 · 清晰可控</p></div>
+
+  <!-- 阶段 1 -->
+  <div class="phase-card" style="border:2px solid var(--gold)">
+    <span class="phase-tag" style="background:var(--jade);color:#fff">进行中</span>
+    <div class="phase-title">阶段 1 · 火土防守期</div>
+    <div class="phase-sub">当下 ~ 2027 年底 · 筑基、标准化、沉淀现金流</div>
+    <div class="phase-body">
+      <b>核心目标：</b>搭建交付 SOP、补齐知识体系、养成身心稳定习惯；只做低成本背书，不冲刺 ACP、人社证。<br><br>
+      <b>📚 读书计划（循环精读）</b><br>
+      ① 第一轮：大模型应用落地实战 → 客户成功 → 定价战略<br>
+      ② 第二轮复盘：定位 / 营销管理（3-4 月回看）<br>
+      ③ 心智类（睡前）：思考快与慢 / 噪声 / 有限与无限的游戏 / 影响力<br><br>
+      <b>🎓 技能 & 背书</b><br>
+      ▸ 短期：达摩院人工智能训练师 → 输出交付 SOP / 知识库规范 / 验收标准<br>
+      ▸ 中期：通关后启动阿里云大模型 ACA（RAG / 算力成本 / 数据安全 / 模型调度）<br>
+      <span style="color:var(--fire)">✕ 本阶段不启动：ACP、人社 OSTA 证</span><br><br>
+      <b>💼 业务配套</b><br>
+      • AI 项目落地：需求变更书面化、算力单独计价、分红口径白纸黑字<br>
+      • 每周 1 次轻量知识分享（行业避坑 / AI 落地干货）
+    </div>
+  </div>
+
+  <!-- 阶段 2 -->
+  <div class="phase-card">
+    <span class="phase-tag" style="background:var(--water);color:#fff">待启动</span>
+    <div class="phase-title">阶段 2 · 金水有利窗口</div>
+    <div class="phase-sub">2028 - 2029 年 · 放大业务、冲刺高阶资质</div>
+    <div class="phase-body">
+      <b>核心目标：</b>承接大客户、稳定长期渠道、升级资质背书；依托前两年沉淀发力，不盲目扩张。<br><br>
+      <b>🚀 工作板块新增</b><br>
+      ▸ 冲刺：阿里云大模型 ACP 认证<br>
+      ▸ 人社证触发条件（二选一）：① 政企投标/大国企合作 ② 申领广西技能人才补贴<br>
+      ▸ 读书转向：商业谈判 / 大客户管理 / 组织流程搭建<br><br>
+      <b>🧘 生活板块</b><br>
+      瑜伽 / 静坐 / 复盘 / 布施维持基础节奏；业务忙时优先保证静坐。
+    </div>
+  </div>
+
+  <!-- 阶段 3 -->
+  <div class="phase-card">
+    <span class="phase-tag" style="background:var(--ink-dim);color:#fff">远期</span>
+    <div class="phase-title">阶段 3 · 火库守成</div>
+    <div class="phase-sub">2030 年 · 布局下一阶段转型</div>
+    <div class="phase-body">
+      放缓新增资质考证；梳理资产、优化团队与客户结构；利用业余时间探索 43 岁癸丑大运转型方向。
+    </div>
+  </div>
+
+  <!-- 月份风险 -->
+  <div class="card">
+    <div class="card-title">📅 月份风险预警</div>
+    <div class="month-grid">
+      <div class="month-cell">1月</div>
+      <div class="month-cell">2月</div>
+      <div class="month-cell">3月</div>
+      <div class="month-cell hot">4月</div>
+      <div class="month-cell hot">5月</div>
+      <div class="month-cell hot">6月</div>
+      <div class="month-cell cool">7月</div>
+      <div class="month-cell cool now">8月</div>
+      <div class="month-cell hot">9月</div>
+      <div class="month-cell cool">10月</div>
+      <div class="month-cell cool">11月</div>
+      <div class="month-cell">12月</div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--ink-soft);line-height:1.6">
+      <div style="margin-bottom:6px"><span style="color:var(--fire);font-weight:600">🔥 火土月（4/5/6/9）：</span>减少新课报名 & 大额支出；以复盘优化为主，不突击考证。</div>
+      <div><span style="color:var(--water);font-weight:600">💧 金水月（7/8/10/11）：</span>适合启动新课、预约考试、洽谈长期客户合作。</div>
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     页面 4：复盘
+     ═══════════════════════════════════════ -->
+<div class="page" id="page-review">
+  <div class="home-header"><h1>每日复盘</h1><p>静坐后简短记录 · 控制 5 分钟写完</p></div>
+
+  <label class="review-label">今日收获</label>
+  <textarea class="review-input" id="r-gain" rows="2" placeholder="今天学到了什么？取得了什么进展？"></textarea>
+
+  <label class="review-label">踩坑 / 教训</label>
+  <textarea class="review-input" id="r-mistake" rows="2" placeholder="今天遇到了什么问题？哪里可以改进？"></textarea>
+
+  <label class="review-label">明日调整方向</label>
+  <textarea class="review-input" id="r-plan" rows="2" placeholder="明天最重要的 1-3 件事是什么？"></textarea>
+
+  <button class="review-save" onclick="saveReview()">保存当日记录</button>
+
+  <div class="section-header" style="margin-top:20px"><h2>历史记录</h2></div>
+  <div class="review-list" id="review-list"></div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     页面 5：更多
+     ═══════════════════════════════════════ -->
+<div class="page" id="page-more">
+  <div class="home-header"><h1>更多</h1><p>设置与工具</p></div>
+
+  <div class="card" style="padding:0;margin-bottom:12px">
+    <div class="menu-item" onclick="toggleDetail(this)">
+      <div class="icon" style="background:var(--gold-soft)">📚</div>
+      <div class="body"><div class="title">读书计划</div><div class="desc">循环精读 · 拒绝一次性赶进度</div></div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="detail-body"><div class="text" style="padding:0 16px 12px">
+      <b>第一轮顺序：</b>《大模型应用落地实战》→《客户成功》→《定价战略》<br><br>
+      <b>第二轮复盘重读：</b>《定位》《营销管理》（隔 3-4 个月回看，每次带着「品牌 AI 服务如何落地」视角做笔记，不要泛读）<br><br>
+      <b>心智决策类（碎片化睡前）：</b>《思考，快与慢》《噪声》《有限与无限的游戏》《影响力》<br><br>
+      <b>执行规则：</b>白天固定整块 1 小时体系阅读 + 简短文字复盘（严格保留）。
+    </div></div>
+    <div class="menu-item" onclick="toggleDetail(this)">
+      <div class="icon" style="background:var(--water-soft)">🎓</div>
+      <div class="body"><div class="title">考证路线</div><div class="desc">达摩院 → ACA → ACP（按需）</div></div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="detail-body"><div class="text" style="padding:0 16px 12px">
+      <b>短期优先：</b>达摩院人工智能训练师课程<br>
+      目标产出：输出一套【品牌对话智能体交付 SOP、知识库规范、验收标准】<br>
+      避雷：不花高价中介，走官方渠道。<br><br>
+      <b>中期衔接：</b>达摩院通关后 → 启动阿里云大模型 ACA 备考<br>
+      目标产出：补齐 RAG、算力成本核算、数据安全、模型调度全链路知识；同步落地：搭建项目算力成本模板、AI 项目风险审核清单。<br><br>
+      <b>【本阶段不启动】</b>阿里云 ACP、人社 OSTA 人工智能训练师证。
+    </div></div>
+    <div class="menu-item" onclick="toggleDetail(this)">
+      <div class="icon" style="background:var(--jade-soft)">🧘</div>
+      <div class="body"><div class="title">生活修行</div><div class="desc">习惯优先 · 循序渐进</div></div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="detail-body"><div class="text" style="padding:0 16px 12px">
+      <b>运动：</b>每日瑜伽舒展 15-30 分钟（白天/傍晚）；每周 1-2 次高强度运动（跑步、力量训练）<br><br>
+      <b>静心与复盘：</b>晚间静坐 20 分钟呼吸锚定（优先保证，状态极差可缩短到 10 分钟，不彻底断）<br><br>
+      <b>长期行善：</b>每月固定小额布施，设置预算上限，情绪冲动时绝不追加；每周知识分享（印星善举）+ 每月固定布施并行。
+    </div></div>
+    <div class="menu-item" onclick="toggleDetail(this)">
+      <div class="icon" style="background:var(--purple-soft)">⚡</div>
+      <div class="body"><div class="title">终身铁律</div><div class="desc">任何年份强制执行</div></div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="detail-body"><div class="text" style="padding:0 16px 12px">
+      情绪上头启动 <b style="color:var(--fire)">24 小时延迟表达</b>。<br><br>
+      不当场争执、不临时口头承接新增需求、不冲动做大额投资/合作决策。<br><br>
+      所有知识分享、对外宣传证书时严谨措辞，不夸大资质，规避广告合规风险。<br><br>
+      学习/考证预留试错缓冲，不设高压目标，焦虑会加重原局燥热内耗。
+    </div></div>
+    <div class="menu-item" onclick="toggleDetail(this)">
+      <div class="icon" style="background:var(--orange-soft)">🔍</div>
+      <div class="body"><div class="title">季度检视</div><div class="desc">每 3 个月 · 30 分钟 · 3 个问题</div></div>
+      <div class="arrow">▼</div>
+    </div>
+    <div class="detail-body"><div class="text" style="padding:0 16px 12px">
+      <b>问题 1：</b>这套学习习惯是否可持续？如果很累，适当降低时长门槛。<br><br>
+      <b>问题 2：</b>最近学到的内容，有没有沉淀成可复用交付文档、帮业务增收/减少纠纷？<br><br>
+      <b>问题 3：</b>情绪冲突、冲动决策有没有变少？静坐、延迟表达是否落地？
+    </div></div>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <div class="card-title" style="margin-bottom:8px">📊 数据管理</div>
+    <button class="review-save" style="margin:0;width:100%" onclick="clearAllData()">清除所有本地数据</button>
+    <p style="font-size:11px;color:var(--ink-dim);margin:8px 0 0;text-align:center">所有数据仅保存在本机，清除后不可恢复</p>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     底部导航
+     ═══════════════════════════════════════ -->
+<div class="nav">
+  <div class="nav-item active" onclick="goPage('home')">
+    <div class="icon">🏠</div>
+    <div class="label">首页</div>
+  </div>
+  <div class="nav-item" onclick="goPage('todo')">
+    <div class="icon">✅</div>
+    <div class="label">待办</div>
+    <div class="badge" id="nav-badge" style="display:none">0</div>
+  </div>
+  <div class="nav-item" onclick="goPage('plan')">
+    <div class="icon">📋</div>
+    <div class="label">规划</div>
+  </div>
+  <div class="nav-item" onclick="goPage('review')">
+    <div class="icon">📝</div>
+    <div class="label">复盘</div>
+  </div>
+  <div class="nav-item" onclick="goPage('more')">
+    <div class="icon">⚙️</div>
+    <div class="label">更多</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     添加待办弹窗
+     ═══════════════════════════════════════ -->
+<div class="modal" id="add-modal">
+  <div class="modal-body">
+    <div class="modal-title">添加待办</div>
+    <input class="modal-input" id="add-input" placeholder="输入待办事项..." />
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal()">取消</button>
+      <button class="modal-btn confirm" onclick="confirmAdd()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+
+// ===== 页面切换 =====
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const idx = ['home','todo','plan','review','more'].indexOf(name);
+  document.querySelectorAll('.nav-item')[idx].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===== 日期 =====
+function pad(n){return n<10?'0'+n:n}
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function weekKey(){
+  const d=new Date();
+  const onejan=new Date(d.getFullYear(),0,1);
+  const w=Math.ceil(((d-onejan)/86400000+onejan.getDay()+1)/7);
+  return d.getFullYear()+'-W'+w;
+}
+document.getElementById('home-date').textContent = todayStr()+' · 个人综合效率工作台';
+
+// ===== 时间轴打勾（首页）=====
+function tlKey(){ return 'wb-timeline-'+todayStr(); }
+function loadTimeline(){
+  const data=JSON.parse(localStorage.getItem(tlKey())||'[]');
+  document.querySelectorAll('#timeline-list .tl-item').forEach((item,i)=>{
+    const chk=item.querySelector('.tl-check');
+    if(data.includes(i)){ chk.classList.add('checked'); item.classList.add('done'); }
+  });
+  updateTlProgress();
+}
+document.getElementById('timeline-list').addEventListener('click',function(e){
+  const item=e.target.closest('.tl-item');
+  if(!item)return;
+  const chk=item.querySelector('.tl-check');
+  chk.classList.toggle('checked');
+  item.classList.toggle('done');
+  const idx=parseInt(item.dataset.tl);
+  let data=JSON.parse(localStorage.getItem(tlKey())||'[]');
+  const pos=data.indexOf(idx);
+  if(pos>=0)data.splice(pos,1);else data.push(idx);
+  localStorage.setItem(tlKey(),JSON.stringify(data));
+  updateTlProgress();
+});
+function updateTlProgress(){
+  const total=document.querySelectorAll('#timeline-list .tl-item').length;
+  const done=document.querySelectorAll('#timeline-list .tl-check.checked').length;
+  document.getElementById('tl-progress').textContent=done+'/'+total;
+  // 首页完成度 = 时间轴完成度
+  const pct=total>0?Math.round(done/total*100):0;
+  document.getElementById('home-pct').textContent=pct+'%';
+  document.getElementById('home-bar').style.width=pct+'%';
+  const badge=document.getElementById('nav-badge');
+  if(done<total){badge.style.display='flex';badge.textContent=total-done;}else{badge.style.display='none';}
+}
+loadTimeline();
+
+// ===== 待办事项（自定义增删 + 打勾）=====
+function todoKey(){ return 'wb-todos-'+todayStr(); }
+function getTodos(){ return JSON.parse(localStorage.getItem(todoKey())||'[]'); }
+function saveTodos(todos){ localStorage.setItem(todoKey(),JSON.stringify(todos)); }
+
+function renderTodos(){
+  const todos=getTodos();
+  const list=document.getElementById('todo-list');
+  if(todos.length===0){
+    list.innerHTML='<div class="todo-empty" id="todo-empty">暂无待办，点上方 + 添加</div>';
+    return;
+  }
+  list.innerHTML=todos.map((t,i)=>{
+    return '<div class="check-row" data-todo="'+i+'">'+
+      '<div class="check-box'+(t.done?' checked':'')+'"></div>'+
+      '<div class="check-text'+(t.done?'':'')+'" style="'+(t.done?'color:var(--ink-dim);text-decoration:line-through':'')+'">'+t.text+'</div>'+
+      '<div class="check-del" data-del="'+i+'">✕</div>'+
+    '</div>';
+  }).join('');
+}
+
+function addTodo(){
+  const input=document.getElementById('todo-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const todos=getTodos();
+  todos.push({text:text,done:false});
+  saveTodos(todos);
+  input.value='';
+  renderTodos();
+}
+
+// 待办列表点击：打勾 / 删除
+document.getElementById('todo-list').addEventListener('click',function(e){
+  const delBtn=e.target.closest('[data-del]');
+  if(delBtn){
+    e.stopPropagation();
+    const idx=parseInt(delBtn.dataset.del);
+    let todos=getTodos();
+    todos.splice(idx,1);
+    saveTodos(todos);
+    renderTodos();
+    return;
+  }
+  const row=e.target.closest('.check-row');
+  if(!row)return;
+  const idx=parseInt(row.dataset.todo);
+  let todos=getTodos();
+  todos[idx].done=!todos[idx].done;
+  saveTodos(todos);
+  renderTodos();
+});
+
+renderTodos();
+
+// ===== 每周任务（自定义）=====
+function weeklyKey(){ return 'wb-weekly-'+weekKey(); }
+function getWeekly(){ return JSON.parse(localStorage.getItem(weeklyKey())||'[]'); }
+function saveWeekly(t){ localStorage.setItem(weeklyKey(),JSON.stringify(t)); }
+function renderWeekly(){
+  const todos=getWeekly();
+  const list=document.getElementById('weekly-list');
+  if(todos.length===0){ list.innerHTML='<div class="todo-empty">暂无任务，点上方 + 添加</div>'; return; }
+  list.innerHTML=todos.map((t,i)=>(
+    '<div class="check-row" data-w="'+i+'">'+
+    '<div class="check-box'+(t.done?' checked':'')+'"></div>'+
+    '<div class="check-text" style="'+(t.done?'color:var(--ink-dim);text-decoration:line-through':'')+'">'+t.text+'</div>'+
+    '<div class="check-del" data-wdel="'+i+'">✕</div></div>'
+  )).join('');
+}
+function addWeekly(){
+  const input=document.getElementById('weekly-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const todos=getWeekly(); todos.push({text,done:false}); saveWeekly(todos);
+  input.value=''; renderWeekly();
+}
+document.getElementById('weekly-list').addEventListener('click',function(e){
+  const del=e.target.closest('[data-wdel]');
+  if(del){ e.stopPropagation(); const i=parseInt(del.dataset.wdel); let t=getWeekly(); t.splice(i,1); saveWeekly(t); renderWeekly(); return; }
+  const row=e.target.closest('.check-row'); if(!row)return;
+  const i=parseInt(row.dataset.w); let t=getWeekly(); t[i].done=!t[i].done; saveWeekly(t); renderWeekly();
+});
+renderWeekly();
+
+// ===== 每月任务（自定义）=====
+function monthlyKey(){ const d=new Date(); return 'wb-monthly-'+d.getFullYear()+'-'+(d.getMonth()+1); }
+function getMonthly(){ return JSON.parse(localStorage.getItem(monthlyKey())||'[]'); }
+function saveMonthly(t){ localStorage.setItem(monthlyKey(),JSON.stringify(t)); }
+function renderMonthly(){
+  const todos=getMonthly();
+  const list=document.getElementById('monthly-list');
+  if(todos.length===0){ list.innerHTML='<div class="todo-empty">暂无任务，点上方 + 添加</div>'; return; }
+  list.innerHTML=todos.map((t,i)=>(
+    '<div class="check-row" data-m="'+i+'">'+
+    '<div class="check-box'+(t.done?' checked':'')+'"></div>'+
+    '<div class="check-text" style="'+(t.done?'color:var(--ink-dim);text-decoration:line-through':'')+'">'+t.text+'</div>'+
+    '<div class="check-del" data-mdel="'+i+'">✕</div></div>'
+  )).join('');
+}
+function addMonthly(){
+  const input=document.getElementById('monthly-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const todos=getMonthly(); todos.push({text,done:false}); saveMonthly(todos);
+  input.value=''; renderMonthly();
+}
+document.getElementById('monthly-list').addEventListener('click',function(e){
+  const del=e.target.closest('[data-mdel]');
+  if(del){ e.stopPropagation(); const i=parseInt(del.dataset.mdel); let t=getMonthly(); t.splice(i,1); saveMonthly(t); renderMonthly(); return; }
+  const row=e.target.closest('.check-row'); if(!row)return;
+  const i=parseInt(row.dataset.m); let t=getMonthly(); t[i].done=!t[i].done; saveMonthly(t); renderMonthly();
+});
+renderMonthly();
+
+// 周打卡统计
+let weekData=JSON.parse(localStorage.getItem('wb-week-'+weekKey())||'{"days":[]}');
+if(!weekData.days.includes(todayStr()))weekData.days.push(todayStr());
+localStorage.setItem('wb-week-'+weekKey(),JSON.stringify(weekData));
+document.getElementById('home-week').textContent=weekData.days.length;
+
+// ===== 待办 Tab 切换 =====
+function switchTodoTab(el,type){
+  document.querySelectorAll('.todo-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['daily','weekly','monthly'].forEach(t=>{
+    document.getElementById('todo-'+t).classList.toggle('hidden',t!==type);
+  });
+}
+
+// ===== 复盘保存 =====
+function saveReview(){
+  const gain=document.getElementById('r-gain').value.trim();
+  const mistake=document.getElementById('r-mistake').value.trim();
+  const plan=document.getElementById('r-plan').value.trim();
+  if(!gain&&!mistake&&!plan){alert('请至少填写一项');return;}
+  const reviews=JSON.parse(localStorage.getItem('wb-reviews')||'[]');
+  reviews.unshift({date:todayStr(),gain,mistake,plan});
+  localStorage.setItem('wb-reviews',JSON.stringify(reviews.slice(0,30)));
+  renderReviews();
+  document.getElementById('r-gain').value='';
+  document.getElementById('r-mistake').value='';
+  document.getElementById('r-plan').value='';
+  alert('保存成功');
+}
+function renderReviews(){
+  const list=document.getElementById('review-list');
+  const reviews=JSON.parse(localStorage.getItem('wb-reviews')||'[]');
+  if(reviews.length===0){list.innerHTML='<div style="text-align:center;color:var(--ink-dim);font-size:13px;padding:20px">暂无记录</div>';return;}
+  list.innerHTML=reviews.map(r=>{
+    let html='<div class="review-item"><div class="date">'+r.date+'</div>';
+    if(r.gain)html+='<div class="content">✅ <b>收获：</b>'+r.gain+'</div>';
+    if(r.mistake)html+='<div class="content">⚠️ <b>踩坑：</b>'+r.mistake+'</div>';
+    if(r.plan)html+='<div class="content">📌 <b>明日：</b>'+r.plan+'</div>';
+    html+='</div>';
+    return html;
+  }).join('');
+}
+renderReviews();
+
+// ===== 详情展开 =====
+function toggleDetail(el){
+  const body=el.nextElementSibling;
+  if(!body||!body.classList.contains('detail-body'))return;
+  const isOpen=body.classList.contains('open');
+  document.querySelectorAll('.detail-body.open').forEach(b=>{b.classList.remove('open');b.previousElementSibling.classList.remove('open');});
+  if(!isOpen){body.classList.add('open');el.classList.add('open');}
+}
+
+// ===== 清除数据 =====
+function clearAllData(){
+  if(!confirm('确定清除所有本地数据？此操作不可恢复。'))return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ===== 弹窗 =====
+function closeModal(){document.getElementById('add-modal').classList.remove('show');}
+function confirmAdd(){
+  const val=document.getElementById('add-input').value.trim();
+  if(!val)return;
+  closeModal();
+  document.getElementById('add-input').value='';
+}
+</script>
+</div>
+</body>
+</html>
