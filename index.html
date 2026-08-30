@@ -77,6 +77,7 @@
 
   /* 时间轴 */
   .timeline{padding:0 16px}
+  .tl-group{font-size:11px;font-weight:700;color:var(--ink-dim);letter-spacing:.15em;padding:14px 0 6px;border-bottom:1px solid var(--border-light)}
   .tl-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-light);align-items:flex-start;cursor:pointer;user-select:none}
   .tl-item:last-child{border-bottom:none}
   .tl-item:active{background:var(--border-light)}
@@ -252,16 +253,31 @@
   </div>
 
   <!-- 今日时间轴 -->
-  <div class="section-header"><h2>今日时间轴</h2><span class="card-sub" id="tl-progress">0/8</span></div>
+  <div class="section-header"><h2>今日时间轴</h2><span class="card-sub" id="tl-progress">0/19</span></div>
   <div class="card" style="padding:0 16px" id="timeline-list">
-    <div class="tl-item" data-tl="0"><div class="tl-check"></div><div class="tl-time">09:00</div><div class="tl-body"><div class="title">身体舒展瑜伽</div><div class="desc">15-30 分钟 · 舒缓火燥</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
-    <div class="tl-item" data-tl="1"><div class="tl-check"></div><div class="tl-time">09:15</div><div class="tl-body"><div class="title">静坐呼吸锚定</div><div class="desc">20 分钟 · 稳定心神</div></div><span class="tl-tag" style="background:var(--gold-soft);color:var(--gold)">修行</span></div>
-    <div class="tl-item" data-tl="2"><div class="tl-check"></div><div class="tl-time">10:30</div><div class="tl-body"><div class="title">每日工作</div><div class="desc">核心工作时段</div></div><span class="tl-tag" style="background:var(--water-soft);color:var(--water)">工作</span></div>
-    <div class="tl-item" data-tl="3"><div class="tl-check"></div><div class="tl-time">14:00</div><div class="tl-body"><div class="title">每日行茶</div><div class="desc">中场放松 · 缓解压力</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
-    <div class="tl-item" data-tl="4"><div class="tl-check"></div><div class="tl-time">14:30</div><div class="tl-body"><div class="title">每日工作</div><div class="desc">下午工作时段</div></div><span class="tl-tag" style="background:var(--water-soft);color:var(--water)">工作</span></div>
-    <div class="tl-item" data-tl="5"><div class="tl-check"></div><div class="tl-time">17:00</div><div class="tl-body"><div class="title">体系深度阅读</div><div class="desc">1 小时 + 笔记</div></div><span class="tl-tag" style="background:var(--orange-soft);color:var(--orange)">学习</span></div>
-    <div class="tl-item" data-tl="6"><div class="tl-check"></div><div class="tl-time">21:00</div><div class="tl-body"><div class="title">复盘 + 呼吸练习</div><div class="desc">复盘 10min + 呼吸 10min</div></div><span class="tl-tag" style="background:var(--gold-soft);color:var(--gold)">修行</span></div>
-    <div class="tl-item" data-tl="7"><div class="tl-check"></div><div class="tl-time">22:00</div><div class="tl-body"><div class="title">全面断工作</div><div class="desc">不看资讯 · 不处理消息</div></div><span class="tl-tag" style="background:var(--fire-soft);color:var(--fire)">断联</span></div>
+    <div class="tl-group">早上</div>
+    <div class="tl-item" data-tl="0"><div class="tl-check"></div><div class="tl-time">05:30</div><div class="tl-body"><div class="title">刷牙喝水喝咖啡</div><div class="desc">蒸早餐的先蒸上</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
+    <div class="tl-item" data-tl="1"><div class="tl-check"></div><div class="tl-time">05:40</div><div class="tl-body"><div class="title">瑜伽·供灯·静坐·诵读</div><div class="desc">写未来日记 · 晨间功课 40 分钟</div></div><span class="tl-tag" style="background:var(--gold-soft);color:var(--gold)">修行</span></div>
+    <div class="tl-item" data-tl="2"><div class="tl-check"></div><div class="tl-time">06:20</div><div class="tl-body"><div class="title">做早餐</div><div class="desc">20 分钟</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
+    <div class="tl-item" data-tl="3"><div class="tl-check"></div><div class="tl-time">06:40</div><div class="tl-body"><div class="title">叫娃起床</div><div class="desc">我自己整理收拾 · 吃早餐</div></div><span class="tl-tag" style="background:var(--purple-soft);color:var(--purple)">亲子</span></div>
+    <div class="tl-item" data-tl="4"><div class="tl-check"></div><div class="tl-time">07:00</div><div class="tl-body"><div class="title">娃洗漱·早餐·换衣理书包</div><div class="desc">07:10 前穿鞋出门</div></div><span class="tl-tag" style="background:var(--purple-soft);color:var(--purple)">亲子</span></div>
+    <div class="tl-item" data-tl="5"><div class="tl-check"></div><div class="tl-time">07:40</div><div class="tl-body"><div class="title">送娃到校</div><div class="desc">07:40 前到校</div></div><span class="tl-tag" style="background:var(--purple-soft);color:var(--purple)">亲子</span></div>
+    <div class="tl-item" data-tl="6"><div class="tl-check"></div><div class="tl-time">08:30</div><div class="tl-body"><div class="title">到工作室 · 计划每日工作</div><div class="desc">半小时计划</div></div><span class="tl-tag" style="background:var(--water-soft);color:var(--water)">工作</span></div>
+    <div class="tl-item" data-tl="7"><div class="tl-check"></div><div class="tl-time">09:00</div><div class="tl-body"><div class="title">处理每日工作</div><div class="desc">上午核心时段</div></div><span class="tl-tag" style="background:var(--water-soft);color:var(--water)">工作</span></div>
+    <div class="tl-group">中午</div>
+    <div class="tl-item" data-tl="8"><div class="tl-check"></div><div class="tl-time">12:00</div><div class="tl-body"><div class="title">午餐 / 生活事务</div><div class="desc">1 小时</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
+    <div class="tl-item" data-tl="9"><div class="tl-check"></div><div class="tl-time">13:30</div><div class="tl-body"><div class="title">午休</div><div class="desc">≤30 分钟 · 养心阴</div></div><span class="tl-tag" style="background:var(--fire-soft);color:var(--fire)">休息</span></div>
+    <div class="tl-group">下午</div>
+    <div class="tl-item" data-tl="10"><div class="tl-check"></div><div class="tl-time">14:00</div><div class="tl-body"><div class="title">每日行茶 / 静坐缓冲</div><div class="desc">15 分钟中场放松</div></div><span class="tl-tag" style="background:var(--gold-soft);color:var(--gold)">修行</span></div>
+    <div class="tl-item" data-tl="11"><div class="tl-check"></div><div class="tl-time">14:30</div><div class="tl-body"><div class="title">处理每日工作</div><div class="desc">下午核心时段 · 17:30 结束</div></div><span class="tl-tag" style="background:var(--water-soft);color:var(--water)">工作</span></div>
+    <div class="tl-item" data-tl="12"><div class="tl-check"></div><div class="tl-time">17:30</div><div class="tl-body"><div class="title">接娃</div><div class="desc"></div></div><span class="tl-tag" style="background:var(--purple-soft);color:var(--purple)">亲子</span></div>
+    <div class="tl-group">晚上</div>
+    <div class="tl-item" data-tl="13"><div class="tl-check"></div><div class="tl-time">18:30</div><div class="tl-body"><div class="title">准备晚餐</div><div class="desc">30 分钟</div></div><span class="tl-tag" style="background:var(--jade-soft);color:var(--jade)">生活</span></div>
+    <div class="tl-item" data-tl="14"><div class="tl-check"></div><div class="tl-time">19:00</div><div class="tl-body"><div class="title">陪娃写作业</div><div class="desc">复习 · 预习</div></div><span class="tl-tag" style="background:var(--purple-soft);color:var(--purple)">亲子</span></div>
+    <div class="tl-item" data-tl="15"><div class="tl-check"></div><div class="tl-time">20:00</div><div class="tl-body"><div class="title">娃收拾整理书包</div><div class="desc">休息一会去洗澡</div></div><span class="tl-tag" style="background:var(--purple-soft);color:var(--purple)">亲子</span></div>
+    <div class="tl-item" data-tl="16"><div class="tl-check"></div><div class="tl-time">20:30</div><div class="tl-body"><div class="title">静坐诵读 + 复盘计划</div><div class="desc">诵读 20 分钟 · 复盘及计划 10 分钟</div></div><span class="tl-tag" style="background:var(--gold-soft);color:var(--gold)">修行</span></div>
+    <div class="tl-item" data-tl="17"><div class="tl-check"></div><div class="tl-time">21:00</div><div class="tl-body"><div class="title">亲子阅读 · 哄娃睡觉</div><div class="desc"></div></div><span class="tl-tag" style="background:var(--purple-soft);color:var(--purple)">亲子</span></div>
+    <div class="tl-item" data-tl="18"><div class="tl-check"></div><div class="tl-time">22:00</div><div class="tl-body"><div class="title">我必须睡觉</div><div class="desc">守住底线</div></div><span class="tl-tag" style="background:var(--fire-soft);color:var(--fire)">休息</span></div>
   </div>
 
   <!-- 终身铁律 -->
